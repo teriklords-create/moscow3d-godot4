@@ -12,6 +12,20 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform & build-tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Setup Godot & Android export templates
         run: |
           GODOT_VER="4.4.1-stable"
@@ -25,12 +39,19 @@ jobs:
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
           mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VER}/
 
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
           mkdir -p ~/.config/godot
-          cat << 'EOF' > ~/.config/godot/editor_settings-4.4.cfg
+          cat << EOF > ~/.config/godot/editor_settings-4.4.cfg
           [export/android]
-          debug_keystore=""
-          debug_keystore_user=""
-          debug_keystore_pass=""
+          android_sdk_path="${ANDROID_HOME}"
+          debug_keystore="$HOME/.android/debug.keystore"
+          debug_keystore_user="androiddebugkey"
+          debug_keystore_pass="android"
           EOF
 
       - name: Generate export_presets.cfg if missing

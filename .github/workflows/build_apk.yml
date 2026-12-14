@@ -8,6 +8,9 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -18,13 +21,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform & build-tools
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Godot & Android export templates
         run: |
@@ -48,7 +49,7 @@ jobs:
           mkdir -p ~/.config/godot
           cat << EOF > ~/.config/godot/editor_settings-4.4.cfg
           [export/android]
-          android_sdk_path="${ANDROID_HOME}"
+          android_sdk_path="${ANDROID_SDK_ROOT}"
           debug_keystore="$HOME/.android/debug.keystore"
           debug_keystore_user="androiddebugkey"
           debug_keystore_pass="android"

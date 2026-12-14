@@ -1,0 +1,184 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://moscow_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://car_controller.gd" id="2_car"]
+[ext_resource type="PackedScene" path="res://lacetti_smooth.glb" id="3_lacetti"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sky_top_color = Color(0.18, 0.28, 0.44, 1)
+sky_horizon_color = Color(0.55, 0.65, 0.78, 1)
+ground_bottom_color = Color(0.75, 0.82, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+fog_enabled = true
+fog_light_color = Color(0.55, 0.65, 0.78, 1)
+fog_density = 0.0018
+
+[sub_resource type="BoxShape3D" id="CarCol_1"]
+size = Vector3(1.82, 0.85, 4.30)
+
+[node name="Moscow3D" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 80, 0)
+shadow_enabled = true
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96, 0.28, 0, -0.28, 0.96, 0, 4.0, 26)
+current = true
+far = 1200.0
+
+[node name="Car" type="VehicleBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 18)
+mass = 1350.0
+script = ExtResource("2_car")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+shape = SubResource("CarCol_1")
+
+[node name="LacettiModel" parent="Car" instance=ExtResource("3_lacetti")]
+
+[node name="WheelFL" type="VehicleWheel3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.36, -1.38)
+use_as_traction = true
+use_as_steering = true
+wheel_radius = 0.36
+wheel_friction_slip = 1.9
+suspension_travel = 0.20
+suspension_stiffness = 50.0
+damping_compression = 1.25
+damping_relaxation = 1.45
+
+[node name="WheelFR" type="VehicleWheel3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 0.36, -1.38)
+use_as_traction = true
+use_as_steering = true
+wheel_radius = 0.36
+wheel_friction_slip = 1.9
+suspension_travel = 0.20
+suspension_stiffness = 50.0
+damping_compression = 1.25
+damping_relaxation = 1.45
+
+[node name="WheelRL" type="VehicleWheel3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.36, 1.38)
+use_as_traction = true
+wheel_radius = 0.36
+wheel_friction_slip = 1.8
+suspension_travel = 0.20
+suspension_stiffness = 50.0
+damping_compression = 1.25
+damping_relaxation = 1.45
+
+[node name="WheelRR" type="VehicleWheel3D" parent="Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 0.36, 1.38)
+use_as_traction = true
+wheel_radius = 0.36
+wheel_friction_slip = 1.8
+suspension_travel = 0.20
+suspension_stiffness = 50.0
+damping_compression = 1.25
+damping_relaxation = 1.45
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 1268.0
+offset_bottom = 54.0
+theme_override_constants/separation = 8
+
+[node name="StatsLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+text = "💰 900000 ₽ | 0 км/ч | КПП: 1 | 0 об/м"
+
+[node name="TempLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+text = "❄️ -18°C"
+
+[node name="TempSlider" type="HSlider" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+min_value = -40.0
+max_value = 0.0
+value = -18.0
+
+[node name="BtnIgn" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "🔑 ЗАЖИГ."
+
+[node name="BtnStart" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "⚡ СТАРТЕР"
+
+[node name="BtnBooster" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "🔋 Бустер"
+
+[node name="BtnCam" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "🎥 Камера"
+
+[node name="BtnGarage" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "🏠 Гараж"
+
+[node name="MsgLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 60.0
+offset_right = 1264.0
+offset_bottom = 90.0
+text = "Готово к запуску!"
+
+[node name="TouchLeft" type="Button" parent="HUD"]
+offset_left = 24.0
+offset_top = 580.0
+offset_right = 124.0
+offset_bottom = 680.0
+text = "◀"
+
+[node name="TouchRight" type="Button" parent="HUD"]
+offset_left = 144.0
+offset_top = 580.0
+offset_right = 244.0
+offset_bottom = 680.0
+text = "▶"
+
+[node name="TouchGearDn" type="Button" parent="HUD"]
+offset_left = 860.0
+offset_top = 580.0
+offset_right = 945.0
+offset_bottom = 680.0
+text = "-КПП"
+
+[node name="TouchGearUp" type="Button" parent="HUD"]
+offset_left = 955.0
+offset_top = 580.0
+offset_right = 1040.0
+offset_bottom = 680.0
+text = "+КПП"
+
+[node name="TouchBrake" type="Button" parent="HUD"]
+offset_left = 1055.0
+offset_top = 580.0
+offset_right = 1150.0
+offset_bottom = 680.0
+text = "ТОРМ"
+
+[node name="TouchGas" type="Button" parent="HUD"]
+offset_left = 1160.0
+offset_top = 580.0
+offset_right = 1260.0
+offset_bottom = 680.0
+text = "ГАЗ"

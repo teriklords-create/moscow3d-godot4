@@ -1,0 +1,79 @@
+name: Build Android APK (Godot 4)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Godot & Android export templates
+        run: |
+          GODOT_VER="4.4.1-stable"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VER}_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VER}_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VER}
+          unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
+          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VER}/
+
+          mkdir -p ~/.config/godot
+          cat << 'EOF' > ~/.config/godot/editor_settings-4.4.cfg
+          [export/android]
+          debug_keystore=""
+          debug_keystore_user=""
+          debug_keystore_pass=""
+          EOF
+
+      - name: Generate export_presets.cfg if missing
+        run: |
+          if [ ! -f export_presets.cfg ]; then
+            cat << 'EOF' > export_presets.cfg
+          [preset.0]
+
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/Moscow3D.apk"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          package/unique_name="org.morozgarage.moscow3d"
+          package/name="MorozGarage 3D Moscow"
+          architectures/arm64-v8a=true
+          architectures/armeabi-v7a=false
+          architectures/x86_64=false
+          architectures/x86=false
+          screen/orientation=0
+          EOF
+          fi
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/Moscow3D.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moscow3D-Android-APK
+          path: build/Moscow3D.apk
